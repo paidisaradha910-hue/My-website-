@@ -1,0 +1,323 @@
+HTML
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide for Education</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #eaf2ff;
+    padding: 20px;
+}
+
+.container {
+    max-width: 420px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px #0002;
+}
+
+h1, h2 {
+    text-align: center;
+    color: #174ea6;
+}
+
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.tabs button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    background: #dbeafe;
+    color: #174ea6;
+    border-radius: 7px;
+    font-weight: bold;
+}
+
+.tabs button.active {
+    background: #174ea6;
+    color: white;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0 18px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+label {
+    font-weight: bold;
+}
+
+.submit {
+    width: 100%;
+    padding: 13px;
+    background: #174ea6;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    font-size: 16px;
+}
+
+.form {
+    display: none;
+}
+
+.form.active {
+    display: block;
+}
+
+#teamRecords {
+    display: none;
+}
+
+.record {
+    background: #eaf2ff;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 8px;
+    overflow-wrap: anywhere;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container" id="loginBox">
+
+<h1>Guide for Education</h1>
+<p style="text-align:center">
+Welcome to our Education Website
+</p>
+
+<div class="tabs">
+
+<button class="active"
+onclick="showForm('student',this)">
+Student Login
+</button>
+
+<button onclick="showForm('team',this)">
+Team Login
+</button>
+
+</div>
+
+<!-- Student Login -->
+
+<div id="student" class="form active">
+
+<h2>Student Login</h2>
+
+<form onsubmit="studentLogin(event)">
+
+<label>Full Name</label>
+<input type="text" id="fullName"
+placeholder="Enter Full Name" required>
+
+<label>Email ID</label>
+<input type="email" id="email"
+placeholder="Enter Email ID" required>
+
+<button class="submit">Login</button>
+
+</form>
+</div>
+
+<!-- Team Login -->
+
+<div id="team" class="form">
+
+<h2>Team Login</h2>
+
+<form onsubmit="teamLogin(event)">
+
+<label>Team ID</label>
+<input type="text" id="teamId"
+placeholder="Enter Team ID" required>
+
+<label>Password</label>
+<input type="password" id="teamPassword"
+placeholder="Enter Password" required>
+
+<button class="submit">Team Login</button>
+
+</form>
+</div>
+
+</div>
+
+<!-- Team Records -->
+
+<div class="container" id="teamRecords">
+
+<h1>Team Members</h1>
+
+<h2>Student Login Details</h2>
+
+<h2>Total Students:
+<span id="total">0</span>
+</h2>
+
+<div id="studentList"></div>
+<button class="submit" onclick="window.location.href='index.html'">Go to Website 🏠</button>
+<button class="submit" onclick="logout()">
+Logout
+</button>
+
+</div>
+
+<script>
+
+function showForm(type, button) {
+
+document.querySelectorAll(".form")
+.forEach(f => f.classList.remove("active"));
+
+document.getElementById(type)
+.classList.add("active");
+
+document.querySelectorAll(".tabs button")
+.forEach(b => b.classList.remove("active"));
+
+button.classList.add("active");
+
+}
+
+// Student Login
+
+function studentLogin(event) {
+
+event.preventDefault();
+
+let name = document.getElementById("fullName").value.trim();
+let email = document.getElementById("email").value.trim();
+
+let students = JSON.parse(
+localStorage.getItem("students") || "[]"
+);
+
+let existing = students.find(
+s => s.email.toLowerCase() === email.toLowerCase()
+);
+
+// Already registered aina kuda malli register avvochu - Old data delete
+students = students.filter(s => s.email.toLowerCase() !== email.toLowerCase());
+
+
+students.push({
+name: name,
+email: email,
+date: new Date().toLocaleString()
+});
+
+localStorage.setItem(
+"students",
+JSON.stringify(students)
+);
+
+alert("Student Login Successful!");
+window.location.href = "index.html";
+
+}
+
+// Team Login
+
+function teamLogin(event) {
+
+event.preventDefault();
+
+let id = document.getElementById("teamId").value;
+let password = document.getElementById("teamPassword").value;
+
+if (id === "TEAMjpsvr" && password === "team123") {
+
+document.getElementById("loginBox").style.display = "none";
+
+document.getElementById("teamRecords").style.display = "block";
+
+showStudents();
+
+} else {
+
+alert("Invalid Team ID or Password!");
+
+}
+
+}
+
+// Display Students
+
+function showStudents() {
+
+let students = JSON.parse(
+localStorage.getItem("students") || "[]"
+);
+
+document.getElementById("total").innerText =
+students.length;
+
+let list = document.getElementById("studentList");
+
+list.innerHTML = "";
+
+if (students.length === 0) {
+
+list.innerHTML = "<p>No students have logged in yet.</p>";
+
+}
+
+students.forEach((student, index) => {
+
+list.innerHTML += `
+<div class="record">
+<b>Student ${index + 1}</b><br><br>
+Name: ${escapeHTML(student.name)}<br>
+Email: ${escapeHTML(student.email)}<br>
+Date: ${escapeHTML(student.date)}
+</div>
+`;
+
+});
+
+}
+
+function escapeHTML(value) {
+return String(value).replace(/[&<>"']/g, char => ({
+"&": "&amp;",
+"<": "&lt;",
+">": "&gt;",
+'"': "&quot;",
+"'": "&#39;"
+}[char]));
+}
+
+// Logout
+
+function logout() {
+
+document.getElementById("teamRecords").style.display = "none";
+
+document.getElementById("loginBox").style.display = "block";
+
+document.getElementById("teamPassword").value = "";
+
+}
+
+</script>
+</body>
+</html>
