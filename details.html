@@ -18,6 +18,8 @@ td { padding: 8px; border-bottom: 1px solid #ddd; }
 td:first-child { font-weight: bold; color: #555; width: 40%; }
 .review { background: #f9f9f9; padding: 12px; border-radius: 8px; margin-top: 10px; }
 .review b { color: #123c69; }
+ .slider{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;}
+.slider img{width:100%;height:230px;object-fit:cover;border-radius:10px;flex-shrink:0;scroll-snap-align:center;}
 </style>
 </head>
 <body>
@@ -27,7 +29,12 @@ td:first-child { font-weight: bold; color: #555; width: 40%; }
 
 <div class="card college-detail" id="andhra">
 <h2>1. Andhra University</h2>
-<img src="https://web-collegechalo.s3.ap-south-1.amazonaws.com/colleges/andhra-university/gallery/2.webp">
+<div class="slider">
+  <img src="andhra-main.jpg">
+  <img src="andhra-lab.jpg">
+  <img src="andhra-gate.jpg">
+</div>
+<p style="text-align:center;font-size:13px;color:#666;">👈 Slide Cheyi 👉</p>
 <p><span class="badge">NIRF Rank: 41</span> &nbsp; <span class="stars">★★★★☆ 4.5 / 5</span></p>
 <table>
 <tr><td>Location</td><td>Visakhapatnam, AP</td></tr>
